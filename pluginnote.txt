@@ -1,0 +1,43 @@
+Write a wordpress plugin for below description 
+
+Plugin Name: Story Book Block (for Gutenberg Editor)
+
+Plugin Title: 
+A block-based storybook presentation plugin with rotation
+
+Plugin Description:
+Story Book Block is a wordpress plugin that allows you to create story book blocks in your wordpress site.
+
+Plugin featurelist:
+    A block-based storybook presentation plugin built for the way people actually browse today – vertically, quickly, and on mobile-first screens. Inspired by modern story experiences like Instagram and Web Stories, this plugin brings that same swipeable, immersive format directly into Gutenberg, but with native WordPress blocks and full editorial control. Instead of forcing users into sliders, page builders, or custom layouts, it turns storytelling into a simple block-based experience where each slide becomes a visual “story frame” made with familiar Gutenberg blocks.
+
+    The real need for this plugin comes from a gap in WordPress itself: Gutenberg is great for structured content, but it still lacks a native, mobile-first storytelling format designed for short-form visual narratives. Traditional posts are too static, sliders feel outdated, and page builders add unnecessary weight for something that should feel fast, lightweight, and touch-native. A dedicated Gutenberg storybook block solves that by giving creators a purpose-built format for announcements, product highlights, tutorials, portfolios, visual storytelling, and short-form content sequences – especially for users consuming content on phones and tablets.
+
+    What makes it truly valuable as a Gutenberg block is that the content stays native to WordPress. Each story is built with blocks, stored as blocks, edited in the block editor, and reusable across the site without shortcode lock-in or builder dependency. That means better performance, cleaner content portability, easier theme compatibility, and a far more future-proof editing experience. Editors can build story slides using headings, images, videos, buttons, overlays, and CTA blocks – without learning a separate UI.
+
+    The rotation concept is what makes this more than just another slider. Instead of horizontal carousels, this plugin introduces rotating story sequences optimized for portrait interaction – tap, swipe, auto-advance, and loop – designed specifically for mobile and tablet attention patterns. It feels less like browsing a webpage and more like consuming a visual micro-story. That makes it ideal for modern content where attention spans are short, and engagement depends on fast, focused presentation.
+
+    In short, this plugin is required because Gutenberg needs a native way to create mobile-first, block-powered visual stories – and users need a faster, cleaner alternative to bloated page builders for immersive short-form storytelling.
+
+Extra: Create Slick and morden design options panel as well in this plugin with possible good options like below: 
+    Auto play stories
+    Speed of stories
+    Transition effect
+    Button styles
+    Navigation styles
+    Typography
+    Color scheme
+    Layout options
+    And other that I missed.
+
+-------
+Add this to as plugin Developer and contrubutor
+Plugin Developer: https://profiles.wordpress.org/harshitmshingala/
+Plugin contrubutor: https://profiles.wordpress.org/shingalainfotech/
+Also Create plugin readme.txt file for wordpress org plugin submission 
+-------
+Add image and video size option for Slide Background 
+also give me option to generate multiple shortcode from block. and using shortcode also able to display stroy book.
+ ------
+
+ Move this page "page=story-book-block-settings" uner main plugin Page "post_type=storybook_cpt"

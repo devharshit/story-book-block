@@ -1,0 +1,16 @@
+{
+  "name": "story-book-block",
+  "version": "1.0.0",
+  "description": "Story Book Block WordPress Plugin",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start"
+  },
+  "dependencies": {
+    "swiper": "^11.1.1"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^27.0.0"
+  }
+}

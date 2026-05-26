@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "story-book-block/storybook",
+  "version": "1.0.0",
+  "title": "Story Book Container",
+  "category": "design",
+  "description": "A mobile-first visual narrative story container with tap, swipe, and rotation transitions.",
+  "keywords": [ "story", "book", "instagram", "slide", "carousel" ],
+  "supports": {
+    "align": [ "wide", "full", "center" ],
+    "anchor": true,
+    "html": false
+  },
+  "attributes": {
+    "autoplay": {
+      "type": "string",
+      "default": "default"
+    },
+    "speed": {
+      "type": "number",
+      "default": 0
+    },
+    "transition": {
+      "type": "string",
+      "default": "default"
+    },
+    "navigation": {
+      "type": "string",
+      "default": "default"
+    },
+    "textColor": {
+      "type": "string",
+      "default": ""
+    },
+    "progressColor": {
+      "type": "string",
+      "default": ""
+    },
+    "fontFamily": {
+      "type": "string",
+      "default": "default"
+    },
+    "borderRadius": {
+      "type": "number",
+      "default": -1
+    },
+    "desktopWidth": {
+      "type": "string",
+      "default": "default"
+    },
+    "shadow": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "textdomain": "story-book-block",
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js"
+}

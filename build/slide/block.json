@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "story-book-block/slide",
+  "version": "1.0.0",
+  "title": "Story Slide Frame",
+  "category": "design",
+  "description": "An individual visual frame containing media background layers and rich inner blocks.",
+  "parent": [
+    "story-book-block/storybook"
+  ],
+  "attributes": {
+    "backgroundType": {
+      "type": "string",
+      "default": "color"
+    },
+    "backgroundSize": {
+      "type": "string",
+      "default": "cover"
+    },
+    "backgroundColor": {
+      "type": "string",
+      "default": "#111111"
+    },
+    "backgroundImage": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundImageId": {
+      "type": "number",
+      "default": 0
+    },
+    "backgroundVideo": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundVideoId": {
+      "type": "number",
+      "default": 0
+    },
+    "overlayOpacity": {
+      "type": "number",
+      "default": 40
+    },
+    "overlayColor": {
+      "type": "string",
+      "default": "#000000"
+    }
+  },
+  "textdomain": "story-book-block",
+  "supports": {
+    "html": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}
