@@ -1,0 +1,139 @@
+// Import Swiper CSS bundles directly from node_modules for clean build integration
+@import 'swiper/css';
+@import 'swiper/css/navigation';
+@import 'swiper/css/pagination';
+@import 'swiper/css/effect-fade';
+@import 'swiper/css/effect-cube';
+@import 'swiper/css/effect-flip';
+
+.story-book-container {
+    position: relative;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    overflow: hidden;
+    aspect-ratio: 9 / 16;
+    background-color: #000000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    // Smooth shadows
+    &.has-shadow {
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 
+                    0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    
+    // Ensure Swiper elements take full height
+    .swiper-wrapper {
+        height: 100%;
+    }
+    
+    // Touch/tap zones for mobile story feel
+    .story-book-tap-left,
+    .story-book-tap-right {
+        position: absolute;
+        top: 60px; // Keep clear of progress bars
+        bottom: 70px; // Keep clear of CTA buttons/bottom
+        width: 25%;
+        z-index: 10;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    
+    .story-book-tap-left {
+        left: 0;
+    }
+    
+    .story-book-tap-right {
+        right: 0;
+    }
+    
+    // Custom premium Progress indicator bars
+    .story-book-progress-wrapper {
+        position: absolute;
+        top: 15px;
+        left: 12px;
+        right: 12px;
+        height: 4px;
+        display: flex;
+        gap: 6px;
+        z-index: 20;
+        pointer-events: none;
+        
+        .story-book-progress-bar {
+            flex: 1;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.25);
+            border-radius: 4px;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+            
+            .story-book-progress-inner {
+                width: 0%;
+                height: 100%;
+                background-color: #3b82f6; // Fallback primary accent
+                border-radius: 4px;
+                transition: width 0.1s linear;
+            }
+        }
+    }
+    
+    // Slider arrow customization
+    .story-book-prev-btn,
+    .story-book-next-btn {
+        width: 38px;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        color: #ffffff !important;
+        transition: all 0.2s ease;
+        z-index: 15;
+        
+        &::after {
+            font-size: 14px !important;
+            font-weight: 900;
+        }
+        
+        &:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.08);
+        }
+        
+        &.swiper-button-disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+    
+    .story-book-prev-btn {
+        left: 15px;
+    }
+    
+    .story-book-next-btn {
+        right: 15px;
+    }
+    
+    // Pagination bullets override
+    .story-book-pagination {
+        bottom: 20px !important;
+        z-index: 15;
+        
+        .swiper-pagination-bullet {
+            background: #ffffff;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+            
+            &-active {
+                opacity: 1;
+                background: #3b82f6;
+                width: 16px;
+                border-radius: 4px;
+            }
+        }
+    }
+}
