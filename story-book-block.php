@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name:       Story Book Block - Swipeable Presentations with Rotation
- * Plugin URI:        https://github.com/story-book-block
+ * Plugin URI:        https://wordpress.org/plugins/story-book-block/
  * Description:       A block-based storybook presentation plugin with rotation. Inspired by Instagram Stories, optimized for mobile-first screens.
- * Version:           1.0.0
- * Author:            harshitmshingala
+ * Version:           1.0.1
+ * Author:            Harshit M Shingala
  * Author URI:        https://profiles.wordpress.org/harshitmshingala/
  * Contributors:      harshitmshingala, shingalainfotech
  * Text Domain:       story-book-block
@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Define Constants
 define( 'STORY_BOOK_BLOCK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'STORY_BOOK_BLOCK_URL', plugin_dir_url( __FILE__ ) );
+define( 'STORY_BOOK_BLOCK_VERSION', '1.0.1' );
 
 /**
  * Register Gutenberg Blocks
@@ -70,12 +71,37 @@ function story_book_block_enqueue_assets() {
     $settings = story_book_block_get_settings();
     
     // Inject the settings as a global JS variable
-    wp_register_script( 'story-book-block-config', '', array(), '1.0.0', true );
+    wp_register_script( 'story-book-block-config', '', array(), STORY_BOOK_BLOCK_VERSION, true );
     wp_enqueue_script( 'story-book-block-config' );
     wp_localize_script( 'story-book-block-config', 'storyBookDefaults', $settings );
 }
 add_action( 'wp_enqueue_scripts', 'story_book_block_enqueue_assets', 5 );
 add_action( 'enqueue_block_editor_assets', 'story_book_block_enqueue_assets', 5 );
+
+/**
+ * Enqueue scripts and styles for Admin Settings Page
+ */
+function story_book_block_admin_assets( $hook_suffix ) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $current_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+
+    if ( 'story-books_page_story-book-block-settings' === $hook_suffix || 'story-book-block-settings' === $current_page ) {
+        wp_enqueue_style(
+            'story-book-admin-settings-style',
+            STORY_BOOK_BLOCK_URL . 'admin/css/admin-settings.css',
+            array(),
+            STORY_BOOK_BLOCK_VERSION
+        );
+        wp_enqueue_script(
+            'story-book-admin-settings-script',
+            STORY_BOOK_BLOCK_URL . 'admin/js/admin-settings.js',
+            array(),
+            STORY_BOOK_BLOCK_VERSION,
+            true
+        );
+    }
+}
+add_action( 'admin_enqueue_scripts', 'story_book_block_admin_assets' );
 
 /**
  * Add Admin Settings Menu
@@ -117,343 +143,20 @@ function story_book_block_render_settings_page() {
 
     $settings = story_book_block_get_settings();
     ?>
-    <style>
-        :root {
-            --sb-primary: #3b82f6;
-            --sb-primary-hover: #2563eb;
-            --sb-bg: #0f172a;
-            --sb-panel-bg: #1e293b;
-            --sb-border: #334155;
-            --sb-text: #f8fafc;
-            --sb-text-muted: #94a3b8;
-            --sb-accent: #10b981;
-        }
-
-        .sb-wrap {
-            margin: 20px 20px 0 0;
-            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--sb-text);
-            max-width: 1000px;
-        }
-
-        .sb-header {
-            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
-            border: 1px solid var(--sb-border);
-            padding: 30px;
-            border-radius: 16px;
-            margin-bottom: 24px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-        }
-
-        .sb-header::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .sb-title-group h1 {
-            color: #ffffff;
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin: 0 0 8px 0;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-        }
-
-        .sb-title-group p {
-            color: var(--sb-text-muted);
-            font-size: 1.1rem;
-            margin: 0;
-        }
-
-        .sb-grid {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: 24px;
-        }
-
-        .sb-nav {
-            background: var(--sb-panel-bg);
-            border: 1px solid var(--sb-border);
-            border-radius: 16px;
-            padding: 16px;
-            height: fit-content;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .sb-nav-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            color: var(--sb-text-muted);
-            text-decoration: none;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .sb-nav-item:hover, .sb-nav-item.active {
-            color: #ffffff;
-            background: var(--sb-border);
-        }
-
-        .sb-nav-item.active {
-            background: var(--sb-primary);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        .sb-nav-item svg {
-            margin-right: 12px;
-            width: 20px;
-            height: 20px;
-        }
-
-        .sb-content {
-            background: var(--sb-panel-bg);
-            border: 1px solid var(--sb-border);
-            border-radius: 16px;
-            padding: 32px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .sb-tab-pane {
-            display: none;
-        }
-
-        .sb-tab-pane.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .sb-section-title {
-            font-size: 1.4rem;
-            color: #ffffff;
-            margin-top: 0;
-            margin-bottom: 24px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--sb-border);
-        }
-
-        .sb-form-group {
-            margin-bottom: 28px;
-        }
-
-        .sb-form-group label {
-            display: block;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 8px;
-        }
-
-        .sb-form-group .sb-desc {
-            font-size: 0.85rem;
-            color: var(--sb-text-muted);
-            margin-top: 4px;
-        }
-
-        .sb-input, .sb-select {
-            background: #0f172a;
-            border: 1px solid var(--sb-border);
-            color: var(--sb-text);
-            padding: 10px 14px;
-            border-radius: 8px;
-            width: 100%;
-            max-width: 400px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .sb-input:focus, .sb-select:focus {
-            border-color: var(--sb-primary);
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-        }
-
-        /* Modern Toggle Switch */
-        .sb-switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 26px;
-        }
-
-        .sb-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .sb-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: var(--sb-border);
-            transition: .4s;
-            border-radius: 34px;
-        }
-
-        .sb-slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked + .sb-slider {
-            background-color: var(--sb-primary);
-        }
-
-        input:checked + .sb-slider:before {
-            transform: translateX(24px);
-        }
-
-        /* Mini Live Preview Container */
-        .sb-preview-card {
-            background: #0f172a;
-            border: 1px solid var(--sb-border);
-            border-radius: 12px;
-            padding: 24px;
-            margin-top: 24px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .sb-phone-mock {
-            width: 160px;
-            height: 260px;
-            background: #1e1b4b;
-            border: 6px solid #475569;
-            border-radius: 20px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            transition: all 0.3s ease;
-        }
-
-        .sb-phone-bar {
-            height: 3px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 2px;
-            width: 100%;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .sb-phone-bar-fill {
-            height: 100%;
-            background: var(--sb-primary);
-            width: 60%;
-        }
-
-        .sb-phone-title {
-            font-size: 0.8rem;
-            color: #ffffff;
-            font-weight: 700;
-            margin-top: 10px;
-            text-align: center;
-        }
-
-        .sb-phone-btn {
-            background: var(--sb-primary);
-            border: none;
-            border-radius: 6px;
-            color: white;
-            font-size: 0.65rem;
-            padding: 6px 12px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            align-self: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        }
-
-        .sb-submit-btn {
-            background: var(--sb-primary);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            transition: all 0.2s ease;
-        }
-
-        .sb-submit-btn:hover {
-            background: var(--sb-primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
-        }
-
-        .sb-color-input-container {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .sb-color-picker {
-            border: none;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            background: none;
-            cursor: pointer;
-            border-radius: 50%;
-            overflow: hidden;
-        }
-
-        .sb-color-picker::-webkit-color-swatch-wrapper {
-            padding: 0;
-        }
-
-        .sb-color-picker::-webkit-color-swatch {
-            border: 2px solid var(--sb-border);
-            border-radius: 50%;
-        }
-
-        .sb-about-banner {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
-            border: 1px solid var(--sb-border);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-    </style>
-
     <div class="sb-wrap">
         <div class="sb-header">
             <div class="sb-title-group">
-                <h1>Story Book Block Dashboard</h1>
-                <p>Configure beautiful, mobile-first visual storytelling defaults for your Gutenberg editor.</p>
+                <h1><?php echo esc_html__( 'Story Book Block Dashboard', 'story-book-block' ); ?></h1>
+                <p><?php echo esc_html__( 'Configure beautiful, mobile-first visual storytelling defaults for your Gutenberg editor.', 'story-book-block' ); ?></p>
+                <span class="plugin-author-tag">
+                    <?php 
+                    printf(
+                        /* translators: %s: Developer link */
+                        esc_html__( 'Developed By %s', 'story-book-block' ),
+                        '<a href="https://hmshingala.com/" target="_blank" rel="noopener noreferrer">HMS Shingala</a>'
+                    );
+                    ?>
+                </span>
             </div>
         </div>
 
@@ -465,19 +168,19 @@ function story_book_block_render_settings_page() {
                 <div class="sb-nav">
                     <div class="sb-nav-item active" data-tab="tab-general">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                        General Defaults
+                        <?php echo esc_html__( 'General Settings', 'story-book-block' ); ?>
                     </div>
                     <div class="sb-nav-item" data-tab="tab-aesthetics">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        Design & Aesthetics
+                        <?php echo esc_html__( 'Design & Aesthetics', 'story-book-block' ); ?>
                     </div>
                     <div class="sb-nav-item" data-tab="tab-typography">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Colors & Typography
+                        <?php echo esc_html__( 'Colors & Typography', 'story-book-block' ); ?>
                     </div>
                     <div class="sb-nav-item" data-tab="tab-about">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Help & Tutorial
+                        <?php echo esc_html__( 'Help & Tutorial', 'story-book-block' ); ?>
                     </div>
 
                     <div class="sb-preview-card">
@@ -485,10 +188,10 @@ function story_book_block_render_settings_page() {
                             <div class="sb-phone-bar">
                                 <div class="sb-phone-bar-fill" id="preview-progress-fill"></div>
                             </div>
-                            <div class="sb-phone-title">Visual Story</div>
-                            <button type="button" class="sb-phone-btn" id="preview-cta-btn">Learn More</button>
+                            <div class="sb-phone-title"><?php echo esc_html__( 'Visual Story', 'story-book-block' ); ?></div>
+                            <button type="button" class="sb-phone-btn" id="preview-cta-btn"><?php echo esc_html__( 'Learn More', 'story-book-block' ); ?></button>
                         </div>
-                        <div style="font-size: 11px; margin-top: 10px; color: var(--sb-text-muted);">Interactive Live Preview</div>
+                        <div style="font-size: 11px; margin-top: 10px; color: var(--sb-text-muted);"><?php echo esc_html__( 'Interactive Live Preview', 'story-book-block' ); ?></div>
                     </div>
                 </div>
 
@@ -497,208 +200,190 @@ function story_book_block_render_settings_page() {
                     
                     <!-- Tab: General Defaults -->
                     <div id="tab-general" class="sb-tab-pane active">
-                        <h2 class="sb-section-title">General Presentation Settings</h2>
+                        <h2 class="sb-section-title"><?php echo esc_html__( 'General Settings', 'story-book-block' ); ?></h2>
                         
                         <div class="sb-form-group">
-                            <label>Auto Play Stories</label>
+                            <label><?php echo esc_html__( 'Auto Play Stories', 'story-book-block' ); ?></label>
                             <label class="sb-switch">
                                 <input type="checkbox" name="autoplay" id="field-autoplay" <?php checked( $settings['autoplay'], true ); ?>>
                                 <span class="sb-slider"></span>
                             </label>
-                            <div class="sb-desc">Automatically advance from one story slide to the next.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Automatically advance from one story slide to the next.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label for="field-speed">Slide Duration (milliseconds)</label>
+                            <label for="field-speed"><?php echo esc_html__( 'Slide Duration (milliseconds)', 'story-book-block' ); ?></label>
                             <input type="number" name="speed" id="field-speed" class="sb-input" value="<?php echo esc_attr( $settings['speed'] ); ?>" min="1000" max="30000" step="500">
-                            <div class="sb-desc">Speed of stories (e.g. 5000 = 5 seconds per slide).</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Speed of stories (e.g. 5000 = 5 seconds per slide).', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label for="field-navigation">Navigation & Interaction Style</label>
+                            <label for="field-navigation"><?php echo esc_html__( 'Navigation & Interaction Style', 'story-book-block' ); ?></label>
                             <select name="navigation" id="field-navigation" class="sb-select">
-                                <option value="progress" <?php selected( $settings['navigation'], 'progress' ); ?>>Top Progress Line Only</option>
-                                <option value="progress-arrows" <?php selected( $settings['navigation'], 'progress-arrows' ); ?>>Progress Line + Desktop Arrows</option>
-                                <option value="progress-dots" <?php selected( $settings['navigation'], 'progress-dots' ); ?>>Progress Line + Bullet Dots</option>
-                                <option value="none" <?php selected( $settings['navigation'], 'none' ); ?>>Hidden (Swipe/Tap Only)</option>
+                                <option value="progress" <?php selected( $settings['navigation'], 'progress' ); ?>><?php echo esc_html__( 'Top Progress Line Only', 'story-book-block' ); ?></option>
+                                <option value="progress-arrows" <?php selected( $settings['navigation'], 'progress-arrows' ); ?>><?php echo esc_html__( 'Progress Line + Desktop Arrows', 'story-book-block' ); ?></option>
+                                <option value="progress-dots" <?php selected( $settings['navigation'], 'progress-dots' ); ?>><?php echo esc_html__( 'Progress Line + Bullet Dots', 'story-book-block' ); ?></option>
+                                <option value="none" <?php selected( $settings['navigation'], 'none' ); ?>><?php echo esc_html__( 'Hidden (Swipe/Tap Only)', 'story-book-block' ); ?></option>
                             </select>
-                            <div class="sb-desc">The visual overlay style for navigating between frames.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'The visual overlay style for navigating between frames.', 'story-book-block' ); ?></div>
                         </div>
                     </div>
 
                     <!-- Tab: Design & Aesthetics -->
                     <div id="tab-aesthetics" class="sb-tab-pane">
-                        <h2 class="sb-section-title">Design & Layout Aesthetics</h2>
+                        <h2 class="sb-section-title"><?php echo esc_html__( 'Design & Layout Aesthetics', 'story-book-block' ); ?></h2>
 
                         <div class="sb-form-group">
-                            <label for="field-transition">Transition Effect</label>
+                            <label for="field-transition"><?php echo esc_html__( 'Transition Effect', 'story-book-block' ); ?></label>
                             <select name="transition" id="field-transition" class="sb-select">
-                                <option value="slide" <?php selected( $settings['transition'], 'slide' ); ?>>Classic Swipe Slide</option>
-                                <option value="fade" <?php selected( $settings['transition'], 'fade' ); ?>>Smooth Cross Fade</option>
-                                <option value="cube" <?php selected( $settings['transition'], 'cube' ); ?>>Premium 3D Cube Rotation</option>
-                                <option value="flip" <?php selected( $settings['transition'], 'flip' ); ?>>Premium 3D Flip Card</option>
+                                <option value="slide" <?php selected( $settings['transition'], 'slide' ); ?>><?php echo esc_html__( 'Classic Swipe Slide', 'story-book-block' ); ?></option>
+                                <option value="fade" <?php selected( $settings['transition'], 'fade' ); ?>><?php echo esc_html__( 'Smooth Cross Fade', 'story-book-block' ); ?></option>
+                                <option value="cube" <?php selected( $settings['transition'], 'cube' ); ?>><?php echo esc_html__( 'Premium 3D Cube Rotation', 'story-book-block' ); ?></option>
+                                <option value="flip" <?php selected( $settings['transition'], 'flip' ); ?>><?php echo esc_html__( 'Premium 3D Flip Card', 'story-book-block' ); ?></option>
                             </select>
-                            <div class="sb-desc">Choose the animation used between visual frames.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Choose the animation used between visual frames.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label for="field-desktopWidth">Desktop Container Aspect Ratio Mode</label>
+                            <label for="field-desktopWidth"><?php echo esc_html__( 'Desktop Container Aspect Ratio Mode', 'story-book-block' ); ?></label>
                             <select name="desktopWidth" id="field-desktopWidth" class="sb-select">
-                                <option value="400px" <?php selected( $settings['desktopWidth'], '400px' ); ?>>Mobile Phone Simulator (400px Max-Width)</option>
-                                <option value="600px" <?php selected( $settings['desktopWidth'], '600px' ); ?>>Tablet Width (600px Max-Width)</option>
-                                <option value="100%" <?php selected( $settings['desktopWidth'], '100%' ); ?>>Full Container Width (Responsive)</option>
+                                <option value="400px" <?php selected( $settings['desktopWidth'], '400px' ); ?>><?php echo esc_html__( 'Mobile Phone Simulator (400px Max-Width)', 'story-book-block' ); ?></option>
+                                <option value="600px" <?php selected( $settings['desktopWidth'], '600px' ); ?>><?php echo esc_html__( 'Tablet Width (600px Max-Width)', 'story-book-block' ); ?></option>
+                                <option value="100%" <?php selected( $settings['desktopWidth'], '100%' ); ?>><?php echo esc_html__( 'Full Container Width (Responsive)', 'story-book-block' ); ?></option>
                             </select>
-                            <div class="sb-desc">Aspect ratio limits on wider screens. Keeps stories visually portrait-optimized.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Aspect ratio limits on wider screens. Keeps stories visually portrait-optimized.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label for="field-borderRadius">Container Border Radius (px)</label>
+                            <label for="field-borderRadius"><?php echo esc_html__( 'Container Border Radius (px)', 'story-book-block' ); ?></label>
                             <input type="number" name="borderRadius" id="field-borderRadius" class="sb-input" value="<?php echo esc_attr( $settings['borderRadius'] ); ?>" min="0" max="60" step="2">
-                            <div class="sb-desc">Renders rounded edges on the storybook viewer.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Renders rounded edges on the storybook viewer.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label>Drop Shadow & Elevation</label>
+                            <label><?php echo esc_html__( 'Drop Shadow & Elevation', 'story-book-block' ); ?></label>
                             <label class="sb-switch">
                                 <input type="checkbox" name="shadow" id="field-shadow" <?php checked( $settings['shadow'], true ); ?>>
                                 <span class="sb-slider"></span>
                             </label>
-                            <div class="sb-desc">Enables a subtle premium glassmorphism drop shadow under desktop cards.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Enables a subtle premium glassmorphism drop shadow under desktop cards.', 'story-book-block' ); ?></div>
                         </div>
                     </div>
 
                     <!-- Tab: Colors & Typography -->
                     <div id="tab-typography" class="sb-tab-pane">
-                        <h2 class="sb-section-title">Color Scheme & Typography</h2>
+                        <h2 class="sb-section-title"><?php echo esc_html__( 'Color Scheme & Typography', 'story-book-block' ); ?></h2>
 
                         <div class="sb-form-group">
-                            <label>Active Progress Accent Color</label>
+                            <label><?php echo esc_html__( 'Active Progress Accent Color', 'story-book-block' ); ?></label>
                             <div class="sb-color-input-container">
                                 <input type="color" name="progressColor" id="field-progressColor" class="sb-color-picker" value="<?php echo esc_attr( $settings['progressColor'] ); ?>">
                                 <input type="text" id="field-progressColor-text" class="sb-input" style="max-width: 120px;" value="<?php echo esc_attr( $settings['progressColor'] ); ?>" readonly>
                             </div>
-                            <div class="sb-desc">Colors the active progress line and call-to-actions.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Colors the active progress line and call-to-actions.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label>Slide Default Text Color</label>
+                            <label><?php echo esc_html__( 'Slide Default Text Color', 'story-book-block' ); ?></label>
                             <div class="sb-color-input-container">
                                 <input type="color" name="textColor" id="field-textColor" class="sb-color-picker" value="<?php echo esc_attr( $settings['textColor'] ); ?>">
                                 <input type="text" id="field-textColor-text" class="sb-input" style="max-width: 120px;" value="<?php echo esc_attr( $settings['textColor'] ); ?>" readonly>
                             </div>
-                            <div class="sb-desc">Primary reading text and arrow colors.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Primary reading text and arrow colors.', 'story-book-block' ); ?></div>
                         </div>
 
                         <div class="sb-form-group">
-                            <label for="field-fontFamily">Primary Typography Family</label>
+                            <label for="field-fontFamily"><?php echo esc_html__( 'Primary Typography Family', 'story-book-block' ); ?></label>
                             <select name="fontFamily" id="field-fontFamily" class="sb-select">
-                                <option value="Outfit" <?php selected( $settings['fontFamily'], 'Outfit' ); ?>>Outfit (Modern / Premium)</option>
-                                <option value="Inter" <?php selected( $settings['fontFamily'], 'Inter' ); ?>>Inter (Clean / Functional)</option>
-                                <option value="Playfair Display" <?php selected( $settings['fontFamily'], 'Playfair Display' ); ?>>Playfair Display (Classy Serif)</option>
-                                <option value="inherit" <?php selected( $settings['fontFamily'], 'inherit' ); ?>>Inherit Theme Fonts</option>
+                                <option value="Outfit" <?php selected( $settings['fontFamily'], 'Outfit' ); ?>><?php echo esc_html__( 'Outfit (Modern / Premium)', 'story-book-block' ); ?></option>
+                                <option value="Inter" <?php selected( $settings['fontFamily'], 'Inter' ); ?>><?php echo esc_html__( 'Inter (Clean / Functional)', 'story-book-block' ); ?></option>
+                                <option value="Playfair Display" <?php selected( $settings['fontFamily'], 'Playfair Display' ); ?>><?php echo esc_html__( 'Playfair Display (Classy Serif)', 'story-book-block' ); ?></option>
+                                <option value="inherit" <?php selected( $settings['fontFamily'], 'inherit' ); ?>><?php echo esc_html__( 'Inherit Theme Fonts', 'story-book-block' ); ?></option>
                             </select>
-                            <div class="sb-desc">Select Google Fonts enqueued natively for your visual narratives.</div>
+                            <div class="sb-desc"><?php echo esc_html__( 'Select Google Fonts enqueued natively for your visual narratives.', 'story-book-block' ); ?></div>
                         </div>
                     </div>
 
                     <!-- Tab: About -->
                     <div id="tab-about" class="sb-tab-pane">
-                        <h2 class="sb-section-title">Help & Tutorials</h2>
+                        <h2 class="sb-section-title"><?php echo esc_html__( 'Help & Tutorials', 'story-book-block' ); ?></h2>
                         <div class="sb-about-banner">
-                            <h3 style="margin-top:0; color:#ffffff;">Welcome to the Future of Storytelling!</h3>
-                            <p style="margin-bottom:0;">Story Book Block renders stories natively using standard Gutenberg components. Each slide is an editable frame containing headers, text, images, videos, or call-to-action buttons.</p>
+                            <h3 style="margin-top:0; color:#ffffff;"><?php echo esc_html__( 'Welcome to the Future of Storytelling!', 'story-book-block' ); ?></h3>
+                            <p style="margin-bottom:0;"><?php echo esc_html__( 'Story Book Block renders stories natively using standard Gutenberg components. Each slide is an editable frame containing headers, text, images, videos, or call-to-action buttons.', 'story-book-block' ); ?></p>
                         </div>
-                        
-                        <h3 style="color:#ffffff;">How to use:</h3>
-                        <ol style="color:var(--sb-text-muted); line-height:1.6; padding-left:20px;">
-                            <li>Open the Gutenberg editor on any Post, Page, or Custom Post Type.</li>
-                            <li>Search for <strong>"Story Book Container"</strong> block and add it.</li>
-                            <li>Inside the container, select <strong>"Add Slide"</strong>. Customize each slide background in the sidebar (Color, Image, or Video).</li>
-                            <li>Add Gutenberg child blocks (Headings, buttons, overlays) inside each slide frame.</li>
-                            <li>Publish! The frontend will auto-compile touch-gestures, swiping, auto-advances, and gorgeous rotation effects.</li>
-                        </ol>
+                        <div class="about-col" style="display:flex;justify-content:space-between;align-items: flex-start;">
+                            <div class="col1" style="width: 50%;">
+                            <h3 style="color:#ffffff;"><?php echo esc_html__( 'How to use:', 'story-book-block' ); ?></h3>
+                            <ol style="color:var(--sb-text-muted); line-height:1.6; padding-left:20px;">
+                                <li><?php echo esc_html__( 'Open the Gutenberg editor on any Post, Page, or Custom Post Type.', 'story-book-block' ); ?></li>
+                                <li>
+                                    <?php 
+                                    printf(
+                                        /* translators: 1: opening strong tag, 2: closing strong tag */
+                                        esc_html__( 'Search for %1$s"Story Book Container"%2$s block and add it.', 'story-book-block' ),
+                                        '<strong style="color:var(--sb-primary);">',
+                                        '</strong>'
+                                    );
+                                    ?>
+                                </li>
+                                <li>
+                                    <?php 
+                                    printf(
+                                        /* translators: 1: opening strong tag, 2: closing strong tag */
+                                        esc_html__( 'Inside the container, select %1$s"Add Slide"%2$s. Customize each slide background in the sidebar (Color, Image, or Video).', 'story-book-block' ),
+                                        '<strong style="color:var(--sb-primary);">',
+                                        '</strong>'
+                                    );
+                                    ?>
+                                </li>
+                                <li><?php echo esc_html__( 'Add Gutenberg child blocks (Headings, buttons, overlays) inside each slide frame.', 'story-book-block' ); ?></li>
+                                <li><?php echo esc_html__( 'Publish! The frontend will auto-compile touch-gestures, swiping, auto-advances, and gorgeous rotation effects.', 'story-book-block' ); ?></li>
+                            </ol>
+                            </div>
+                            <div class="col2" style="width: 50%;">
+                                <h3 style="color:#ffffff;"><?php echo esc_html__( 'Request for Customization:', 'story-book-block' ); ?></h3>
+                                <ol style="color:var(--sb-text-muted); line-height:1.6; padding-left:20px;">
+                                    <li>
+                                        <?php 
+                                        printf(
+                                            /* translators: %s: support email link */
+                                            esc_html__( 'Share your feedback on thus plugin via email %s.', 'story-book-block' ),
+                                            '<a href="mailto:shingalaharshit@gmail.com">shingalaharshit@gmail.com</a>'
+                                        );
+                                        ?>
+                                    </li>
+                                    <li>
+                                        <?php 
+                                        printf(
+                                            /* translators: %s: support email link */
+                                            esc_html__( 'Contact us at %s for plugin customization.', 'story-book-block' ),
+                                            '<a href="mailto:shingalaharshit@gmail.com">shingalaharshit@gmail.com</a>'
+                                        );
+                                        ?>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Save Actions -->
                     <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--sb-border); display:flex; justify-content:space-between; align-items:center;">
-                        <button type="submit" name="story_book_block_save_settings" class="sb-submit-btn">Save Configurations</button>
-                        <span style="font-size:12px; color:var(--sb-text-muted);">Plugin Version 1.0.0</span>
+                        <button type="submit" name="story_book_block_save_settings" class="sb-submit-btn"><?php echo esc_html__( 'Save Configurations', 'story-book-block' ); ?></button>
+                        <span style="font-size:12px; color:var(--sb-text-muted);">
+                            <?php 
+                            printf(
+                                /* translators: %s: plugin version */
+                                esc_html__( 'Plugin Version %s', 'story-book-block' ),
+                                esc_html( STORY_BOOK_BLOCK_VERSION )
+                            );
+                            ?>
+                        </span>
                     </div>
 
                 </div>
             </div>
         </form>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Tab switching
-            const tabs = document.querySelectorAll('.sb-nav-item[data-tab]');
-            const panes = document.querySelectorAll('.sb-tab-pane');
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    tabs.forEach(t => t.classList.remove('active'));
-                    panes.forEach(p => p.classList.remove('active'));
-
-                    this.classList.add('active');
-                    const target = this.getAttribute('data-tab');
-                    document.getElementById(target).classList.add('active');
-                });
-            });
-
-            // Interactive Live Preview Controls
-            const progressColor = document.getElementById('field-progressColor');
-            const progressColorText = document.getElementById('field-progressColor-text');
-            const textColor = document.getElementById('field-textColor');
-            const textColorText = document.getElementById('field-textColor-text');
-            const borderRadius = document.getElementById('field-borderRadius');
-            const shadowToggle = document.getElementById('field-shadow');
-            const transitionSelect = document.getElementById('field-transition');
-
-            const phonePreview = document.getElementById('live-phone-preview');
-            const progressFill = document.getElementById('preview-progress-fill');
-            const ctaBtn = document.getElementById('preview-cta-btn');
-
-            function updatePreview() {
-                // Color updates
-                progressColorText.value = progressColor.value;
-                textColorText.value = textColor.value;
-
-                progressFill.style.backgroundColor = progressColor.value;
-                ctaBtn.style.backgroundColor = progressColor.value;
-                ctaBtn.style.color = textColor.value;
-
-                // Border radius
-                phonePreview.style.borderRadius = borderRadius.value + 'px';
-
-                // Box shadow
-                if(shadowToggle.checked) {
-                    phonePreview.style.boxShadow = '0 15px 30px rgba(0,0,0,0.6)';
-                } else {
-                    phonePreview.style.boxShadow = 'none';
-                }
-
-                // Visual transition representation (change layout colors for effects)
-                if(transitionSelect.value === 'cube') {
-                    phonePreview.style.transform = 'perspective(400px) rotateY(-10deg)';
-                } else if(transitionSelect.value === 'flip') {
-                    phonePreview.style.transform = 'perspective(400px) rotateX(15deg)';
-                } else {
-                    phonePreview.style.transform = 'none';
-                }
-            }
-
-            progressColor.addEventListener('input', updatePreview);
-            textColor.addEventListener('input', updatePreview);
-            borderRadius.addEventListener('input', updatePreview);
-            shadowToggle.addEventListener('change', updatePreview);
-            transitionSelect.addEventListener('change', updatePreview);
-
-            // Trigger once on init
-            updatePreview();
-        });
-    </script>
     <?php
 }
 
@@ -798,7 +483,7 @@ function story_book_block_shortcode_handler( $atts ) {
             'story-book-block-view-manual',
             STORY_BOOK_BLOCK_URL . 'build/storybook/view.js',
             array(),
-            '1.0.0',
+            STORY_BOOK_BLOCK_VERSION,
             true
         );
         wp_localize_script( 'story-book-block-view-manual', 'storyBookDefaults', story_book_block_get_settings() );
@@ -808,7 +493,7 @@ function story_book_block_shortcode_handler( $atts ) {
             'story-book-block-style-manual',
             STORY_BOOK_BLOCK_URL . 'build/storybook/style-index.css',
             array(),
-            '1.0.0'
+            STORY_BOOK_BLOCK_VERSION
         );
     }
     if ( ! wp_style_is( 'story-book-block-slide-style', 'enqueued' ) ) {
@@ -816,10 +501,10 @@ function story_book_block_shortcode_handler( $atts ) {
             'story-book-block-slide-style-manual',
             STORY_BOOK_BLOCK_URL . 'build/slide/style-index.css',
             array(),
-            '1.0.0'
+            STORY_BOOK_BLOCK_VERSION
         );
     }
 
-    return '<div class="story-book-shortcode-wrapper">' . do_blocks( $post->post_content ) . '</div>';
+    return '<div class="story-book-shortcode-wrapper">' . wp_kses_post( do_blocks( $post->post_content ) ) . '</div>';
 }
 add_shortcode( 'storybook', 'story_book_block_shortcode_handler' );

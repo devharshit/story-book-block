@@ -2,13 +2,23 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "story-book-block/storybook",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Story Book Container",
   "category": "design",
   "description": "A mobile-first visual narrative story container with tap, swipe, and rotation transitions.",
-  "keywords": [ "story", "book", "instagram", "slide", "carousel" ],
+  "keywords": [
+    "story",
+    "book",
+    "instagram",
+    "slide",
+    "carousel"
+  ],
   "supports": {
-    "align": [ "wide", "full", "center" ],
+    "align": [
+      "wide",
+      "full",
+      "center"
+    ],
     "anchor": true,
     "html": false
   },
