@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: story-book-block 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-04 11:07:43+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Antigravity\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: story-book-block.php:87
+msgid "Story Book Settings"
+msgstr ""
+
+#: story-book-block.php:88
+msgid "Settings"
+msgstr ""
+
+#: story-book-block.php:756
+msgid "Story Books"
+msgstr ""
+
+#: story-book-block.php:757
+msgid "Story Book"
+msgstr ""
+
+#: story-book-block.php:759
+msgid "Add New"
+msgstr ""
+
+#: story-book-block.php:760
+msgid "Add New Story Book"
+msgstr ""
+
+#: story-book-block.php:761
+msgid "Edit Story Book"
+msgstr ""
+
+#: story-book-block.php:762
+msgid "New Story Book"
+msgstr ""
+
+#: story-book-block.php:763
+msgid "View Story Book"
+msgstr ""
+
+#: story-book-block.php:764
+msgid "Search Story Books"
+msgstr ""
+
+#: story-book-block.php:765
+msgid "No Story Books found"
+msgstr ""
+
+#: story-book-block.php:766
+msgid "No Story Books found in Trash"
+msgstr ""
+
+#: story-book-block.php:783
+msgid "Shortcode"
+msgstr ""

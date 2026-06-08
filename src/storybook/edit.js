@@ -40,10 +40,10 @@ export default function Edit({ attributes, setAttributes }) {
         }
     });
 
-    const ALLOWED_BLOCKS = [ 'story-book-block/slide' ];
+    const ALLOWED_BLOCKS = ['story-book-block/slide'];
     const TEMPLATE = [
-        [ 'story-book-block/slide', { backgroundColor: '#1e1b4b' } ],
-        [ 'story-book-block/slide', { backgroundColor: '#0f172a' } ]
+        ['story-book-block/slide', { backgroundColor: '#1e1b4b' }],
+        ['story-book-block/slide', { backgroundColor: '#0f172a' }]
     ];
 
     return (
@@ -60,7 +60,7 @@ export default function Edit({ attributes, setAttributes }) {
                         ]}
                         onChange={(value) => setAttributes({ autoplay: value })}
                     />
-                    
+
                     <RangeControl
                         label={__('Slide Duration (ms)', 'story-book-block')}
                         help={__('0 means inherit global setting', 'story-book-block')}
@@ -147,7 +147,7 @@ export default function Edit({ attributes, setAttributes }) {
                         ]}
                         onChange={(value) => setAttributes({ fontFamily: value })}
                     />
-                    
+
                     <RangeControl
                         label={__('Custom Text Color (Hex)', 'story-book-block')}
                         help={__('Input custom text color or leave empty for default', 'story-book-block')}
@@ -157,12 +157,12 @@ export default function Edit({ attributes, setAttributes }) {
                             if (!val) setAttributes({ textColor: '' });
                         }}
                     />
-                    { (textColor !== undefined) && (
+                    {(textColor !== undefined) && (
                         <div style={{ marginBottom: '15px' }}>
                             <label style={{ display: 'block', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' }}>Text Color</label>
-                            <input 
-                                type="color" 
-                                value={textColor || globalDefaults.textColor} 
+                            <input
+                                type="color"
+                                value={textColor || globalDefaults.textColor}
                                 onChange={(e) => setAttributes({ textColor: e.target.value })}
                                 style={{ width: '100%', height: '36px', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
                             />
@@ -178,12 +178,12 @@ export default function Edit({ attributes, setAttributes }) {
                             if (!val) setAttributes({ progressColor: '' });
                         }}
                     />
-                    { (progressColor !== undefined) && (
+                    {(progressColor !== undefined) && (
                         <div>
                             <label style={{ display: 'block', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' }}>Progress Accent Color</label>
-                            <input 
-                                type="color" 
-                                value={progressColor || globalDefaults.progressColor} 
+                            <input
+                                type="color"
+                                value={progressColor || globalDefaults.progressColor}
                                 onChange={(e) => setAttributes({ progressColor: e.target.value })}
                                 style={{ width: '100%', height: '36px', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
                             />
@@ -196,11 +196,11 @@ export default function Edit({ attributes, setAttributes }) {
                 <div className="story-book-editor-header">
                     <span className="story-book-badge">{__('Story Book Container Editor', 'story-book-block')}</span>
                     <span className="story-book-indicator">
-                        {__('Configured Transition: ', 'story-book-block')} 
+                        {__('Configured Transition: ', 'story-book-block')}
                         <strong>{transition === 'default' ? globalDefaults.transition : transition}</strong>
                     </span>
                 </div>
-                
+
                 <div className="story-book-editor-slides">
                     <InnerBlocks
                         allowedBlocks={ALLOWED_BLOCKS}
@@ -208,7 +208,7 @@ export default function Edit({ attributes, setAttributes }) {
                         orientation="horizontal"
                     />
                 </div>
-                
+
                 <div className="story-book-editor-footer">
                     {__('Swipe/Tap visual rotation is activated on the frontend public page.', 'story-book-block')}
                 </div>

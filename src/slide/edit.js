@@ -25,25 +25,25 @@ export default function Edit({ attributes, setAttributes }) {
     });
 
     const TEMPLATE = [
-        [ 'core/heading', { 
-            level: 2, 
+        ['core/heading', {
+            level: 2,
             placeholder: __('Slide Heading', 'story-book-block'),
             content: __('Slide Title', 'story-book-block'),
             textColor: 'white',
             style: { typography: { fontSize: '26px', fontWeight: 'bold' } }
-        } ],
-        [ 'core/paragraph', { 
+        }],
+        ['core/paragraph', {
             placeholder: __('Write a brief caption or highlight here...', 'story-book-block'),
             content: __('Write a brief caption or highlight details here...', 'story-book-block'),
             textColor: 'white',
             style: { typography: { fontSize: '13px' } }
-        } ],
-        [ 'core/buttons', { layout: { type: 'flex', justify: 'center' } }, [
-            [ 'core/button', { 
+        }],
+        ['core/buttons', { layout: { type: 'flex', justify: 'center' } }, [
+            ['core/button', {
                 text: __('Learn More', 'story-book-block'),
-                style: { border: { radius: '30px' } } 
-            } ]
-        ] ]
+                style: { border: { radius: '30px' } }
+            }]
+        ]]
     ];
 
     const selectImage = (media) => {
@@ -105,9 +105,9 @@ export default function Edit({ attributes, setAttributes }) {
                     {backgroundType === 'color' && (
                         <div style={{ marginBottom: '15px' }}>
                             <label style={{ display: 'block', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' }}>Solid Background Color</label>
-                            <input 
-                                type="color" 
-                                value={backgroundColor} 
+                            <input
+                                type="color"
+                                value={backgroundColor}
                                 onChange={(e) => setAttributes({ backgroundColor: e.target.value })}
                                 style={{ width: '100%', height: '36px', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
                             />
@@ -176,9 +176,9 @@ export default function Edit({ attributes, setAttributes }) {
 
                     <div style={{ marginBottom: '15px' }}>
                         <label style={{ display: 'block', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' }}>Overlay Color</label>
-                        <input 
-                            type="color" 
-                            value={overlayColor} 
+                        <input
+                            type="color"
+                            value={overlayColor}
                             onChange={(e) => setAttributes({ overlayColor: e.target.value })}
                             style={{ width: '100%', height: '36px', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
                         />
@@ -201,8 +201,8 @@ export default function Edit({ attributes, setAttributes }) {
                 )}
 
                 {/* Dark Overlay Layer for readability */}
-                <div 
-                    className="story-book-slide-overlay-editor" 
+                <div
+                    className="story-book-slide-overlay-editor"
                     style={{
                         position: 'absolute',
                         top: 0,
