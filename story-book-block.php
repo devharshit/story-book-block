@@ -3,7 +3,7 @@
  * Plugin Name:       Story Book Block - Swipeable Presentations with Rotation
  * Plugin URI:        https://wordpress.org/plugins/story-book-block/
  * Description:       A block-based storybook presentation plugin with rotation. Inspired by Instagram Stories, optimized for mobile-first screens.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            Harshit M Shingala
  * Author URI:        https://profiles.wordpress.org/harshitmshingala/
  * Contributors:      harshitmshingala, shingalainfotech
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Define Constants
 define( 'STORY_BOOK_BLOCK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'STORY_BOOK_BLOCK_URL', plugin_dir_url( __FILE__ ) );
-define( 'STORY_BOOK_BLOCK_VERSION', '1.0.1' );
+define( 'STORY_BOOK_BLOCK_VERSION', '1.0.2' );
 
 /**
  * Register Gutenberg Blocks
@@ -74,6 +74,38 @@ function story_book_block_enqueue_assets() {
     wp_register_script( 'story-book-block-config', '', array(), STORY_BOOK_BLOCK_VERSION, true );
     wp_enqueue_script( 'story-book-block-config' );
     wp_localize_script( 'story-book-block-config', 'storyBookDefaults', $settings );
+
+    // Register front-end scripts & styles for use by shortcodes / Elementor
+    wp_register_script(
+        'story-book-block-view-manual',
+        STORY_BOOK_BLOCK_URL . 'build/storybook/view.js',
+        array( 'story-book-block-config' ),
+        STORY_BOOK_BLOCK_VERSION,
+        true
+    );
+    wp_localize_script( 'story-book-block-view-manual', 'storyBookDefaults', $settings );
+
+    wp_register_style(
+        'story-book-block-style-manual',
+        STORY_BOOK_BLOCK_URL . 'build/storybook/style-index.css',
+        array(),
+        STORY_BOOK_BLOCK_VERSION
+    );
+
+    wp_register_style(
+        'story-book-block-slide-style-manual',
+        STORY_BOOK_BLOCK_URL . 'build/slide/style-index.css',
+        array(),
+        STORY_BOOK_BLOCK_VERSION
+    );
+
+    wp_register_script(
+        'story-book-block-elementor-handler',
+        STORY_BOOK_BLOCK_URL . 'admin/js/elementor-handler.js',
+        array( 'jquery', 'story-book-block-view-manual' ),
+        STORY_BOOK_BLOCK_VERSION,
+        true
+    );
 }
 add_action( 'wp_enqueue_scripts', 'story_book_block_enqueue_assets', 5 );
 add_action( 'enqueue_block_editor_assets', 'story_book_block_enqueue_assets', 5 );
@@ -479,32 +511,28 @@ function story_book_block_shortcode_handler( $atts ) {
 
     // Build-specific CSS/JS enqueues manually if block assets registration is not loaded:
     if ( ! wp_script_is( 'story-book-block-storybook-view-script', 'enqueued' ) ) {
-        wp_enqueue_script(
-            'story-book-block-view-manual',
-            STORY_BOOK_BLOCK_URL . 'build/storybook/view.js',
-            array(),
-            STORY_BOOK_BLOCK_VERSION,
-            true
-        );
-        wp_localize_script( 'story-book-block-view-manual', 'storyBookDefaults', story_book_block_get_settings() );
+        wp_enqueue_script( 'story-book-block-view-manual' );
     }
     if ( ! wp_style_is( 'story-book-block-storybook-style', 'enqueued' ) ) {
-        wp_enqueue_style(
-            'story-book-block-style-manual',
-            STORY_BOOK_BLOCK_URL . 'build/storybook/style-index.css',
-            array(),
-            STORY_BOOK_BLOCK_VERSION
-        );
+        wp_enqueue_style( 'story-book-block-style-manual' );
     }
     if ( ! wp_style_is( 'story-book-block-slide-style', 'enqueued' ) ) {
-        wp_enqueue_style(
-            'story-book-block-slide-style-manual',
-            STORY_BOOK_BLOCK_URL . 'build/slide/style-index.css',
-            array(),
-            STORY_BOOK_BLOCK_VERSION
-        );
+        wp_enqueue_style( 'story-book-block-slide-style-manual' );
     }
 
     return '<div class="story-book-shortcode-wrapper">' . wp_kses_post( do_blocks( $post->post_content ) ) . '</div>';
 }
 add_shortcode( 'storybook', 'story_book_block_shortcode_handler' );
+
+/**
+ * Register Elementor Widget
+ */
+function story_book_block_register_elementor_widget( $widgets_manager ) {
+    if ( defined( 'ELEMENTOR_PATH' ) && class_exists( '\Elementor\Widget_Base' ) ) {
+        require_once STORY_BOOK_BLOCK_PATH . 'includes/class-story-book-elementor-widget.php';
+        $widgets_manager->register( new \Story_Book_Elementor_Widget() );
+    }
+}
+add_action( 'elementor/widgets/register', 'story_book_block_register_elementor_widget' );
+
+

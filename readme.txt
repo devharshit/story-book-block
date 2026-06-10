@@ -4,7 +4,7 @@ Tags: story-book, instagram-stories, mobile-slider, swiper-slider, visual-storie
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Instead of horizontal carousels, this plugin introduces rotating story sequences
 3. The Gorgeous Frontend Visual Story on Desktop showing custom mobile mockup aspect ratios.
 
 == Changelog ==
+= 1.0.2 =
+* Add native Elementor Widget support to select and display story books.
+* Refactor Swiper script initialization to support Elementor editor preview.
 = 1.0.1 =
 * Settings page secure escaping and localization compliance updates. Form query parameter sanitization.
 = 1.0.0 =
